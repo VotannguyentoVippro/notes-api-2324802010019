@@ -59,69 +59,72 @@
 
 <body>
   <div class="section-box">
-    <h2>BÀI 3: LƯU TRỮ PHÂN TÁN: NOSQL VÀ LƯU TRỮ ĐỐI TƯỢNG</h2>
+    <h2>BÀI 4: BẢO MẬT ỨNG DỤNG ĐÁM MÂY</h2>
 
-    <h3>1. Kết quả đo hiệu quả chỉ mục (2.000 tài liệu mẫu)</h3>
+    <h3>1. Kết quả quét lỗ hổng Docker Image (Trivy)</h3>
     <table>
       <thead>
         <tr>
-          <th>Phương thức truy vấn</th>
-          <th>Số tài liệu phải quét (<code>docsExamined</code>)</th>
-          <th>Số tài liệu trả về (<code>returned</code>)</th>
-          <th>Hiệu quả giảm tải</th>
+          <th>Image</th>
+          <th>Kích thước</th>
+          <th>HIGH</th>
+          <th>CRITICAL</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><strong>Quét toàn bộ (<code>COLLSCAN</code>)</strong></td>
-          <td>2000</td>
-          <td>571</td>
-          <td>Mốc cơ sở (1x)</td>
+          <td><code>node:22-alpine</code> (<code>notes-api:alpine</code>)</td>
+          <td>289 MB (71.7 MB)</td>
+          <td>10</td>
+          <td>0</td>
         </tr>
         <tr>
-          <td><strong>Dùng chỉ mục (<code>IXSCAN</code> trên <code>tags</code>)</strong></td>
-          <td>571</td>
-          <td>571</td>
-          <td><strong>Giảm ~3.5 lần</strong> khối lượng tài liệu quét</td>
+          <td><code>node:22</code> (<code>notes-api:full</code>)</td>
+          <td>1.67 GB (419 MB)</td>
+          <td>479 (469 OS + 10 npm)</td>
+          <td>20</td>
         </tr>
       </tbody>
     </table>
 
-    <h3>2. So sánh kiến trúc nhân bản MongoDB Atlas (3 nút) và HDFS</h3>
-    <pre style="background:#f6f8fa; padding:12px; border-radius:6px; overflow-x:auto;">
-MONGODB ATLAS (REPLICA SET 3 NÚT)             HDFS (NHÂN BẢN 3 KHỐI DỮ LIỆU)
-         [ Ứng dụng API ]                           [ NameNode (Metadata) ]
-                |                                      /       |         \
-          Ghi &amp; Đọc chính                             v        v          v
-                v                              +----------+ +----------+ +----------+
-        +---------------+                      |DataNode 1| |DataNode 2| |DataNode 3|
-        |    PRIMARY    |                      | [Block A]| | [Block A]| | [Block A]|
-        +---------------+                      +----------+ +----------+ +----------+
-           /         \
-   Sao chép Oplog   Sao chép Oplog
-         v             v
- +-------------+ +-------------+
- | SECONDARY 1 | | SECONDARY 2 |
- +-------------+ +-------------+
-  </pre>
-    <ul>
-      <li><strong>Điểm giống nhau:</strong> Đều duy trì 3 bản sao dữ liệu trên các máy chủ độc lập để chịu lỗi (Fault
-        Tolerance), đảm bảo tính sẵn sàng cao khi 1 nút gặp sự cố.</li>
-      <li><strong>Điểm khác nhau:</strong> MongoDB Atlas nhân bản ở mức <em>tài liệu/cơ sở dữ liệu</em> thông qua nhật
-        ký Oplog (1 Primary, 2 Secondary tự bầu chọn); còn HDFS nhân bản ở mức <em>khối vật lý cố định 128 MB</em> (Data
-        Blocks) dưới sự điều phối tập trung của NameNode.</li>
-    </ul>
+    <h3>2. Phân tích quyết định mở Network Access 0.0.0.0/0</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Rủi ro cụ thể</th>
+          <th>Các biện pháp đang bù trừ</th>
+          <th>Phương án tốt hơn khi có ngân sách</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Mọi địa chỉ IP trên Internet đều có thể kết nối tới cổng database, làm tăng nguy cơ tấn công dò mật khẩu
+            (brute-force), DDoS làm cạn giới hạn kết nối của gói miễn phí hoặc khai thác lỗ hổng mạng.</td>
+          <td>1. <strong>Đặc quyền tối thiểu:</strong> Tài khoản <code>notes_app</code> chỉ có quyền
+            <code>readWrite</code> trên duy nhất database <code>notes</code>.<br>2. <strong>Mật khẩu mạnh:</strong> Sử
+            dụng mật khẩu ngẫu nhiên độ phức tạp cao.<br>3. <strong>Mã hóa TLS:</strong> Atlas bắt buộc mã hóa toàn bộ
+            lưu lượng truyền tải.<br>4. <strong>Ẩn bí mật:</strong> <code>MONGODB_URI</code> lưu trong Codespaces
+            Secrets, không nằm trong mã nguồn.</td>
+          <td>1. <strong>IP tĩnh (Static Outbound IP / NAT Gateway):</strong> Giới hạn danh sách trắng (whitelist) chỉ
+            cho phép IP cố định của máy chủ.<br>2. <strong>Private Endpoint / VPC Peering:</strong> Thiết lập kết nối
+            mạng riêng ảo trực tiếp giữa ứng dụng và cụm Atlas, đóng hoàn toàn kết nối qua Internet công cộng.</td>
+        </tr>
+      </tbody>
+    </table>
 
     <h3>3. Trả lời câu hỏi phản biện</h3>
-    <p><strong>Câu 1:</strong> Với 2 triệu tài liệu, quét toàn bộ phải đọc cả 2.000.000 bản ghi gây nghẽn IOPS và chạm
-      trần giới hạn 100 thao tác/giây của gói miễn phí dẫn đến timeout; trong khi dùng chỉ mục chỉ đọc đúng ~571.000 bản
-      ghi khớp điều kiện (giảm 3.5 lần lượng quét, và giảm tới 100 lần nếu lọc thẻ hiếm chiếm 1%).</p>
-    <p><strong>Câu 2:</strong> Lưu tệp trên Supabase Storage và chỉ lưu URL trong MongoDB giúp tránh vượt giới hạn 16 MB
-      của BSON document, không làm tràn bộ nhớ RAM cache của database, tiết kiệm chi phí lưu trữ và tận dụng CDN để tải
-      tệp trực tiếp.</p>
-    <p><strong>Câu 3:</strong> Con số 3 đảm bảo nguyên tắc đa số (Quorum 2/3) để chịu được lỗi 1 nút với chi phí lưu trữ
-      thấp nhất. Hai hệ thống khác nhau ở đơn vị nhân bản: Atlas nhân bản theo tập tài liệu logic qua Oplog, còn HDFS
-      nhân bản theo từng khối dữ liệu vật lý 128 MB trên các DataNode.</p>
+    <p><strong>Câu 1:</strong> Vì JWT hoạt động phi trạng thái (stateless) và không lưu trên server nên hệ thống không
+      thể tự thu hồi token đã phát hành trong vòng 1 giờ nếu bị lộ. Cách khắc phục là dùng Access Token thời hạn ngắn
+      (5–15 phút) kèm Refresh Token, hoặc lưu danh sách token bị thu hồi (Blacklist) vào Redis; chi phí đánh đổi là tốn
+      thêm hạ tầng lưu trữ trạng thái và tăng độ trễ kiểm tra mỗi yêu cầu.</p>
+    <p><strong>Câu 2:</strong> Image Alpine có ít lỗ hổng hơn vì lược bỏ các gói công cụ dư thừa và dùng thư viện tối
+      giản <code>musl libc</code>, giúp thu hẹp bề mặt tấn công. Tuy nhiên ít CVE được báo cáo không đồng nghĩa an toàn
+      tuyệt đối vì máy quét không phát hiện được lỗi logic bảo mật trong mã ứng dụng (như lỗi phân quyền IDOR) hay các
+      lỗ hổng chưa được công bố.</p>
+    <p><strong>Câu 3:</strong> Theo mô hình trách nhiệm chia sẻ, MongoDB và Supabase chịu trách nhiệm bảo mật hạ tầng
+      vật lý, hệ điều hành máy chủ, vá lỗi nhân hệ quản trị CSDL và đảm bảo tính sẵn sàng; nhóm phát triển chịu trách
+      nhiệm bảo mật khóa API/bí mật, cấu hình mạng/phân quyền truy cập, viết mã xác thực JWT, phân quyền chủ sở hữu dữ
+      liệu và cập nhật lỗ hổng thư viện.</p>
   </div>
 </body>
 
