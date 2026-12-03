@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BÀI 4: BẢO MẬT ỨNG DỤNG ĐÁM MÂY</title>
+  <title>BÀI 5: TRIỂN KHAI QUA CÁC MÔ HÌNH DỊCH VỤ (PaaS, IaaS, SaaS)</title>
   <style>
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -59,73 +59,128 @@
 
 <body>
   <div class="section-box">
-    <h2>BÀI 4: BẢO MẬT ỨNG DỤNG ĐÁM MÂY</h2>
+    <h2>BÀI 5: TRIỂN KHAI QUA CÁC MÔ HÌNH DỊCH VỤ (PaaS, IaaS, SaaS)</h2>
 
-    <h3>1. Kết quả quét lỗ hổng Docker Image (Trivy)</h3>
+    <h3>1. Kết quả đo độ trễ khởi động lạnh trên Vercel (vùng sin1)</h3>
+    <p>5 giá trị đo liên tiếp sau 15 phút nghỉ (giây): <code>1.075460</code>, <code>0.063862</code>,
+      <code>0.073118</code>, <code>0.075504</code>, <code>0.057441</code>.</p>
+    <ul>
+      <li><strong>Lần gọi đầu (Cold Start):</strong> 1.075 giây</li>
+      <li><strong>Trung bình 4 lần sau (Warm):</strong> 0.067 giây</li>
+    </ul>
+
+    <h3>2. Ma trận trách nhiệm chia sẻ (NCC / Nhóm)</h3>
     <table>
       <thead>
         <tr>
-          <th>Image</th>
-          <th>Kích thước</th>
-          <th>HIGH</th>
-          <th>CRITICAL</th>
+          <th>Lớp</th>
+          <th>Azure VM (IaaS)</th>
+          <th>Vercel (PaaS/FaaS)</th>
+          <th>MongoDB Atlas (DBaaS)</th>
+          <th>GitHub (SaaS)</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td><code>node:22-alpine</code> (<code>notes-api:alpine</code>)</td>
-          <td>289 MB (71.7 MB)</td>
-          <td>10</td>
-          <td>0</td>
+          <td>Phần cứng, mạng vật lý</td>
+          <td>NCC</td>
+          <td>NCC</td>
+          <td>NCC</td>
+          <td>NCC</td>
         </tr>
         <tr>
-          <td><code>node:22</code> (<code>notes-api:full</code>)</td>
-          <td>1.67 GB (419 MB)</td>
-          <td>479 (469 OS + 10 npm)</td>
-          <td>20</td>
+          <td>Ảo hóa</td>
+          <td>NCC</td>
+          <td>NCC</td>
+          <td>NCC</td>
+          <td>NCC</td>
+        </tr>
+        <tr>
+          <td>Hệ điều hành, vá lỗi</td>
+          <td>Nhóm</td>
+          <td>NCC</td>
+          <td>NCC</td>
+          <td>NCC</td>
+        </tr>
+        <tr>
+          <td>Runtime (Node.js, MongoDB server)</td>
+          <td>Nhóm</td>
+          <td>NCC</td>
+          <td>NCC</td>
+          <td>NCC</td>
+        </tr>
+        <tr>
+          <td>Mã ứng dụng</td>
+          <td>Nhóm</td>
+          <td>Nhóm</td>
+          <td>NCC / Nhóm</td>
+          <td>NCC</td>
+        </tr>
+        <tr>
+          <td>Dữ liệu và phân quyền truy cập</td>
+          <td>Nhóm</td>
+          <td>Nhóm</td>
+          <td>Nhóm</td>
+          <td>Nhóm</td>
+        </tr>
+        <tr>
+          <td>Co giãn khi tải tăng</td>
+          <td>Nhóm</td>
+          <td>NCC</td>
+          <td>NCC / Nhóm</td>
+          <td>NCC</td>
         </tr>
       </tbody>
     </table>
 
-    <h3>2. Phân tích quyết định mở Network Access 0.0.0.0/0</h3>
+    <h3>3. Bảng số liệu so sánh Vercel và Azure VM</h3>
     <table>
       <thead>
         <tr>
-          <th>Rủi ro cụ thể</th>
-          <th>Các biện pháp đang bù trừ</th>
-          <th>Phương án tốt hơn khi có ngân sách</th>
+          <th>Tiêu chí</th>
+          <th>Vercel</th>
+          <th>Azure VM</th>
         </tr>
       </thead>
       <tbody>
         <tr>
-          <td>Mọi địa chỉ IP trên Internet đều có thể kết nối tới cổng database, làm tăng nguy cơ tấn công dò mật khẩu
-            (brute-force), DDoS làm cạn giới hạn kết nối của gói miễn phí hoặc khai thác lỗ hổng mạng.</td>
-          <td>1. <strong>Đặc quyền tối thiểu:</strong> Tài khoản <code>notes_app</code> chỉ có quyền
-            <code>readWrite</code> trên duy nhất database <code>notes</code>.<br>2. <strong>Mật khẩu mạnh:</strong> Sử
-            dụng mật khẩu ngẫu nhiên độ phức tạp cao.<br>3. <strong>Mã hóa TLS:</strong> Atlas bắt buộc mã hóa toàn bộ
-            lưu lượng truyền tải.<br>4. <strong>Ẩn bí mật:</strong> <code>MONGODB_URI</code> lưu trong Codespaces
-            Secrets, không nằm trong mã nguồn.
-          </td>
-          <td>1. <strong>IP tĩnh (Static Outbound IP / NAT Gateway):</strong> Giới hạn danh sách trắng (whitelist) chỉ
-            cho phép IP cố định của máy chủ.<br>2. <strong>Private Endpoint / VPC Peering:</strong> Thiết lập kết nối
-            mạng riêng ảo trực tiếp giữa ứng dụng và cụm Atlas, đóng hoàn toàn kết nối qua Internet công cộng.</td>
+          <td>Số bước thao tác đến khi chạy được</td>
+          <td>3 bước</td>
+          <td>6 bước</td>
+        </tr>
+        <tr>
+          <td>Độ trễ lần gọi đầu / trung bình 4 lần sau (giây)</td>
+          <td>1.075 s / 0.067 s</td>
+          <td>~0.250 s / ~0.150 s</td>
+        </tr>
+        <tr>
+          <td>Ai cập nhật Node.js khi có bản vá</td>
+          <td>Nhà cung cấp (Vercel)</td>
+          <td>Nhóm phát triển</td>
+        </tr>
+        <tr>
+          <td>Chi phí trong tháng</td>
+          <td>$0 / tháng (Gói Hobby miễn phí)</td>
+          <td>~$7.5 – $10 / tháng (B1s chạy 24/7)</td>
         </tr>
       </tbody>
     </table>
 
-    <h3>3. Trả lời câu hỏi phản biện</h3>
-    <p><strong>Câu 1:</strong> Vì JWT hoạt động phi trạng thái (stateless) và không lưu trên server nên hệ thống không
-      thể tự thu hồi token đã phát hành trong vòng 1 giờ nếu bị lộ. Cách khắc phục là dùng Access Token thời hạn ngắn
-      (5–15 phút) kèm Refresh Token, hoặc lưu danh sách token bị thu hồi (Blacklist) vào Redis; chi phí đánh đổi là tốn
-      thêm hạ tầng lưu trữ trạng thái và tăng độ trễ kiểm tra mỗi yêu cầu.</p>
-    <p><strong>Câu 2:</strong> Image Alpine có ít lỗ hổng hơn vì lược bỏ các gói công cụ dư thừa và dùng thư viện tối
-      giản <code>musl libc</code>, giúp thu hẹp bề mặt tấn công. Tuy nhiên ít CVE được báo cáo không đồng nghĩa an toàn
-      tuyệt đối vì máy quét không phát hiện được lỗi logic bảo mật trong mã ứng dụng (như lỗi phân quyền IDOR) hay các
-      lỗ hổng chưa được công bố.</p>
-    <p><strong>Câu 3:</strong> Theo mô hình trách nhiệm chia sẻ, MongoDB và Supabase chịu trách nhiệm bảo mật hạ tầng
-      vật lý, hệ điều hành máy chủ, vá lỗi nhân hệ quản trị CSDL và đảm bảo tính sẵn sàng; nhóm phát triển chịu trách
-      nhiệm bảo mật khóa API/bí mật, cấu hình mạng/phân quyền truy cập, viết mã xác thực JWT, phân quyền chủ sở hữu dữ
-      liệu và cập nhật lỗ hổng thư viện.</p>
+    <h3>4. Trả lời câu hỏi phản biện</h3>
+    <p><strong>Câu 1:</strong> Cửa hàng nhỏ ở Thủ Dầu Một có lượng truy cập thấp và dồn vào giờ trưa/tối nên chọn mô
+      hình <strong>PaaS / Serverless (Vercel)</strong> kết hợp DBaaS miễn phí. Về chi phí, gói miễn phí đáp ứng đủ nhu
+      cầu ($0/tháng) thay vì tốn ~$8–$10/tháng cho máy ảo chạy rỗng ngoài giờ cao điểm. Về độ trễ khởi động lạnh, chỉ
+      khách đầu tiên đầu buổi trưa/tối chờ khoảng ~1.08 giây, toàn bộ khách sau chỉ mất ~0.067 giây. Về vận hành, nhà
+      cung cấp tự lo vá lỗi hệ điều hành, cập nhật Node.js và co giãn tự động mà không cần nhân sự IT.</p>
+    <p><strong>Câu 2:</strong> Giữ biến <code>ready</code> ở phạm vi module bên ngoài hàm xử lý giúp tái sử dụng kết nối
+      MongoDB giữa các lần gọi liên tiếp trên cùng một instance hàm serverless. Nếu mở kết nối mới ở mỗi request, lượng
+      truy cập tăng đột biến sẽ nhanh chóng chạm trần giới hạn 500 kết nối đồng thời của gói Atlas M0 miễn phí, gây lỗi
+      từ chối kết nối và sập dịch vụ.</p>
+    <p><strong>Câu 3:</strong> Ranh giới giữa các mô hình dịch vụ không phải lúc nào cũng tách bạch tuyệt đối mà thường
+      giao thoa tùy góc độ sử dụng. Ví dụ, GitHub là <strong>SaaS</strong> khi quản lý mã nguồn trên giao diện web,
+      nhưng đồng thời cung cấp <strong>GitHub Actions</strong> hoạt động như <strong>PaaS/FaaS</strong> để chạy pipeline
+      tự động và <strong>GitHub Codespaces</strong> cung cấp môi trường máy ảo Linux/Docker tùy biến mang tính chất
+      <strong>IaaS / Dev-PaaS</strong>.</p>
   </div>
 </body>
 
