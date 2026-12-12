@@ -59,59 +59,75 @@
 
 <body>
   <div class="section-box">
-  <h2>BÀI 6: GIÁM SÁT, CHỊU LỖI VÀ ĐẢM BẢO CHẤT LƯỢNG DỊCH VỤ (SLO)</h2>
+    <h2>BÀI 6: GIÁM SÁT, CHỊU LỖI VÀ ĐẢM BẢO CHẤT LƯỢNG DỊCH VỤ (SLO)</h2>
 
-  <h3>1. Bảng báo cáo SLO và diễn tập sự cố</h3>
-  <p><strong>Link UptimeRobot Status Page:</strong> <a href="[DAN_LINK_STATUS_PAGE_CUA_BAN]" target="_blank">[DAN_LINK_STATUS_PAGE_CUA_BAN]</a></p>
-  <table>
-    <thead>
-      <tr>
-        <th>Chỉ tiêu</th>
-        <th>Mục tiêu</th>
-        <th>Compose (Codespace)</th>
-        <th>Vercel</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Độ trễ p95 (k6)</td>
-        <td>&lt; 800 ms</td>
-        <td>11.91 ms</td>
-        <td>62.78 ms</td>
-      </tr>
-      <tr>
-        <td>Tỉ lệ lỗi (k6)</td>
-        <td>&lt; 1%</td>
-        <td>0.00% (0/556)</td>
-        <td>0.00% (0/534)</td>
-      </tr>
-      <tr>
-        <td>Uptime 24 giờ (UptimeRobot)</td>
-        <td>&ge; 99%</td>
-        <td>–</td>
-        <td>[DIEN_%_UPTIME_TREN_STATUS_PAGE]%</td>
-      </tr>
-      <tr>
-        <td>MTTD sự cố 2</td>
-        <td>&le; 10 phút</td>
-        <td>–</td>
-        <td>5 phút (19:52 &rarr; 19:57)</td>
-      </tr>
-      <tr>
-        <td>MTTR sự cố 2</td>
-        <td>&le; 15 phút</td>
-        <td>–</td>
-        <td>15 phút (19:52 &rarr; 20:07)</td>
-      </tr>
-    </tbody>
-  </table>
-  <p><em>Ghi chú diễn tập Sự cố 2:</em> Xóa quy tắc <code>0.0.0.0/0</code> trên MongoDB Atlas lúc <strong>19:52 (T0)</strong>, endpoint <code>/health</code> suy giảm có kiểm soát về mã <code>503</code>. UptimeRobot phát hiện lúc 19:53:17 và gửi email cảnh báo lúc <strong>19:57 (T1 &rarr; MTTD = 5 phút)</strong>. Sau khi mở lại IP và thực hiện Redeploy để làm mới trạng thái kết nối trong container serverless, <code>/health</code> phục hồi <code>200 OK</code> lúc <strong>20:07 (T2 &rarr; MTTR = 15 phút)</strong>.</p>
+    <h3>1. Bảng báo cáo SLO và diễn tập sự cố</h3>
+    <p><strong>Link UptimeRobot Status Page:</strong> <a href="https://stats.uptimerobot.com/vY2eeJ6Sh3"
+        target="_blank">https://stats.uptimerobot.com/vY2eeJ6Sh3</a></p>
+    <table>
+      <thead>
+        <tr>
+          <th>Chỉ tiêu</th>
+          <th>Mục tiêu</th>
+          <th>Compose (Codespace)</th>
+          <th>Vercel</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Độ trễ p95 (k6)</td>
+          <td>&lt; 800 ms</td>
+          <td>11.91 ms</td>
+          <td>62.78 ms</td>
+        </tr>
+        <tr>
+          <td>Tỉ lệ lỗi (k6)</td>
+          <td>&lt; 1%</td>
+          <td>0.00% (0/556)</td>
+          <td>0.00% (0/534)</td>
+        </tr>
+        <tr>
+          <td>Uptime 24 giờ (UptimeRobot)</td>
+          <td>&ge; 99%</td>
+          <td>–</td>
+          <td>[DIEN_%_UPTIME_TREN_STATUS_PAGE]%</td>
+        </tr>
+        <tr>
+          <td>MTTD sự cố 2</td>
+          <td>&le; 10 phút</td>
+          <td>–</td>
+          <td>5 phút (19:52 &rarr; 19:57)</td>
+        </tr>
+        <tr>
+          <td>MTTR sự cố 2</td>
+          <td>&le; 15 phút</td>
+          <td>–</td>
+          <td>15 phút (19:52 &rarr; 20:07)</td>
+        </tr>
+      </tbody>
+    </table>
+    <p><em>Ghi chú diễn tập Sự cố 2:</em> Xóa quy tắc <code>0.0.0.0/0</code> trên MongoDB Atlas lúc <strong>19:52
+        (T0)</strong>, endpoint <code>/health</code> suy giảm có kiểm soát về mã <code>503</code>. UptimeRobot phát hiện
+      lúc 19:53:17 và gửi email cảnh báo lúc <strong>19:57 (T1 &rarr; MTTD = 5 phút)</strong>. Sau khi mở lại IP và thực
+      hiện Redeploy để làm mới trạng thái kết nối trong container serverless, <code>/health</code> phục hồi
+      <code>200 OK</code> lúc <strong>20:07 (T2 &rarr; MTTR = 15 phút)</strong>.</p>
 
-  <h3>2. Trả lời câu hỏi phản biện</h3>
-  <p><strong>Câu 1:</strong> Chu kỳ kiểm tra 5 phút của UptimeRobot miễn phí đặt giới hạn dưới cho MTTD trong trường hợp xấu nhất lên tới <strong>5 phút</strong> (trung bình khoảng 2,5 phút). Muốn phát hiện trong 1 phút thì phải trả giá bằng <strong>chi phí nâng cấp gói trả phí</strong>, đồng thời tăng lưu lượng request định kỳ tới <code>/health</code> (tốn thêm lượt thực thi hàm serverless và tăng nguy cơ báo động giả khi mạng chập chờn ngắn hạn).</p>
-  <p><strong>Câu 2:</strong> Route <code>/health</code> chỉ kiểm tra MongoDB vì đây là <strong>phụ thuộc cốt lõi</strong> quyết định toàn bộ chức năng CRUD của ứng dụng, còn Supabase Storage chỉ phục vụ tính năng phụ (tệp đính kèm). Nếu kiểm tra mọi phụ thuộc phụ, sự cố từ một dịch vụ bên thứ ba ít quan trọng sẽ khiến <code>/health</code> trả về <code>503</code> và làm bộ cân bằng tải ngắt toàn bộ lưu lượng người dùng chính.</p>
-  <p><strong>Câu 3:</strong> Thử lại có lùi thời gian (Exponential Backoff) giúp ứng dụng tự vượt qua các gián đoạn mạng ngắn hoặc quá trình bầu chọn lại node chủ trên Atlas. Tuy nhiên, nếu hàng nghìn phiên bản cùng gặp lỗi và thử lại theo cùng các mốc cố định (1s, 2s, 4s, 8s) sẽ tạo ra <strong>bão thử lại (Thundering Herd)</strong> làm sập database đang hồi phục. Giải pháp cải tiến là bổ sung độ trễ ngẫu nhiên (<strong>Jitter</strong>) để phân tán thời điểm gọi lại kết hợp cơ chế ngắt mạch (<strong>Circuit Breaker</strong>).</p>
-</div>
+    <h3>2. Trả lời câu hỏi phản biện</h3>
+    <p><strong>Câu 1:</strong> Chu kỳ kiểm tra 5 phút của UptimeRobot miễn phí đặt giới hạn dưới cho MTTD trong trường
+      hợp xấu nhất lên tới <strong>5 phút</strong> (trung bình khoảng 2,5 phút). Muốn phát hiện trong 1 phút thì phải
+      trả giá bằng <strong>chi phí nâng cấp gói trả phí</strong>, đồng thời tăng lưu lượng request định kỳ tới
+      <code>/health</code> (tốn thêm lượt thực thi hàm serverless và tăng nguy cơ báo động giả khi mạng chập chờn ngắn
+      hạn).</p>
+    <p><strong>Câu 2:</strong> Route <code>/health</code> chỉ kiểm tra MongoDB vì đây là <strong>phụ thuộc cốt
+        lõi</strong> quyết định toàn bộ chức năng CRUD của ứng dụng, còn Supabase Storage chỉ phục vụ tính năng phụ (tệp
+      đính kèm). Nếu kiểm tra mọi phụ thuộc phụ, sự cố từ một dịch vụ bên thứ ba ít quan trọng sẽ khiến
+      <code>/health</code> trả về <code>503</code> và làm bộ cân bằng tải ngắt toàn bộ lưu lượng người dùng chính.</p>
+    <p><strong>Câu 3:</strong> Thử lại có lùi thời gian (Exponential Backoff) giúp ứng dụng tự vượt qua các gián đoạn
+      mạng ngắn hoặc quá trình bầu chọn lại node chủ trên Atlas. Tuy nhiên, nếu hàng nghìn phiên bản cùng gặp lỗi và thử
+      lại theo cùng các mốc cố định (1s, 2s, 4s, 8s) sẽ tạo ra <strong>bão thử lại (Thundering Herd)</strong> làm sập
+      database đang hồi phục. Giải pháp cải tiến là bổ sung độ trễ ngẫu nhiên (<strong>Jitter</strong>) để phân tán thời
+      điểm gọi lại kết hợp cơ chế ngắt mạch (<strong>Circuit Breaker</strong>).</p>
+  </div>
 </body>
 
 </html>
