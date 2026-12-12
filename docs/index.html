@@ -110,18 +110,21 @@
         (T0)</strong>, endpoint <code>/health</code> suy giảm có kiểm soát về mã <code>503</code>. UptimeRobot phát hiện
       lúc 19:53:17 và gửi email cảnh báo lúc <strong>19:57 (T1 &rarr; MTTD = 5 phút)</strong>. Sau khi mở lại IP và thực
       hiện Redeploy để làm mới trạng thái kết nối trong container serverless, <code>/health</code> phục hồi
-      <code>200 OK</code> lúc <strong>20:07 (T2 &rarr; MTTR = 15 phút)</strong>.</p>
+      <code>200 OK</code> lúc <strong>20:07 (T2 &rarr; MTTR = 15 phút)</strong>.
+    </p>
 
     <h3>2. Trả lời câu hỏi phản biện</h3>
     <p><strong>Câu 1:</strong> Chu kỳ kiểm tra 5 phút của UptimeRobot miễn phí đặt giới hạn dưới cho MTTD trong trường
       hợp xấu nhất lên tới <strong>5 phút</strong> (trung bình khoảng 2,5 phút). Muốn phát hiện trong 1 phút thì phải
       trả giá bằng <strong>chi phí nâng cấp gói trả phí</strong>, đồng thời tăng lưu lượng request định kỳ tới
       <code>/health</code> (tốn thêm lượt thực thi hàm serverless và tăng nguy cơ báo động giả khi mạng chập chờn ngắn
-      hạn).</p>
+      hạn).
+    </p>
     <p><strong>Câu 2:</strong> Route <code>/health</code> chỉ kiểm tra MongoDB vì đây là <strong>phụ thuộc cốt
         lõi</strong> quyết định toàn bộ chức năng CRUD của ứng dụng, còn Supabase Storage chỉ phục vụ tính năng phụ (tệp
       đính kèm). Nếu kiểm tra mọi phụ thuộc phụ, sự cố từ một dịch vụ bên thứ ba ít quan trọng sẽ khiến
-      <code>/health</code> trả về <code>503</code> và làm bộ cân bằng tải ngắt toàn bộ lưu lượng người dùng chính.</p>
+      <code>/health</code> trả về <code>503</code> và làm bộ cân bằng tải ngắt toàn bộ lưu lượng người dùng chính.
+    </p>
     <p><strong>Câu 3:</strong> Thử lại có lùi thời gian (Exponential Backoff) giúp ứng dụng tự vượt qua các gián đoạn
       mạng ngắn hoặc quá trình bầu chọn lại node chủ trên Atlas. Tuy nhiên, nếu hàng nghìn phiên bản cùng gặp lỗi và thử
       lại theo cùng các mốc cố định (1s, 2s, 4s, 8s) sẽ tạo ra <strong>bão thử lại (Thundering Herd)</strong> làm sập
